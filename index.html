@@ -301,6 +301,134 @@ img{display:block;max-width:100%}a{color:inherit;text-decoration:none}button,inp
   }
 }
 
+
+
+/* Responsive booking fields: prevent native date/time controls from squeezing or overflowing. */
+.booking-shell,
+.booking-shell #bookingForm,
+.booking-shell .form-grid,
+.booking-shell .form-grid > .field,
+.booking-shell .field {
+  min-width: 0 !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+.booking-shell .form-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  align-items: start !important;
+  column-gap: clamp(10px, 2.2vw, 18px) !important;
+  row-gap: 16px !important;
+  width: 100% !important;
+}
+.booking-shell .form-grid > .field {
+  width: 100% !important;
+  min-width: 0 !important;
+  overflow: hidden;
+}
+.booking-shell .form-grid > .field.full {
+  grid-column: 1 / -1 !important;
+}
+.booking-shell .field label {
+  display: block;
+  min-height: 0 !important;
+  max-width: 100%;
+  margin-bottom: 7px;
+  line-height: 1.35 !important;
+  overflow-wrap: anywhere;
+}
+.booking-shell .field input,
+.booking-shell .field select,
+.booking-shell .field textarea {
+  display: block !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  inline-size: 100% !important;
+  box-sizing: border-box !important;
+}
+.booking-shell .field input[type="date"],
+.booking-shell .field input[type="time"] {
+  -webkit-appearance: auto;
+  appearance: auto;
+  padding-inline: 8px !important;
+  font-variant-numeric: tabular-nums;
+  color-scheme: light;
+}
+.booking-shell .field input[type="date"]::-webkit-date-and-time-value,
+.booking-shell .field input[type="time"]::-webkit-date-and-time-value {
+  min-width: 0;
+  width: 100%;
+  text-align: left;
+}
+.booking-shell .field input[type="date"]::-webkit-calendar-picker-indicator {
+  margin: 0;
+  padding: 0 1px;
+}
+.booking-shell .field select {
+  padding-right: 30px !important;
+  background-position: right 9px center !important;
+  text-overflow: ellipsis;
+}
+.booking-shell .field small {
+  display: block;
+  max-width: 100%;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+/* On narrow phones use one column: native date/time pickers get the full available width. */
+@media (max-width: 390px) {
+  .booking-shell {
+    width: 100% !important;
+    max-width: 380px !important;
+    padding: 28px 14px !important;
+  }
+  .booking-shell .form-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+    column-gap: 0 !important;
+    row-gap: 14px !important;
+  }
+  .booking-shell .form-grid > .field,
+  .booking-shell .form-grid > .field.full {
+    grid-column: 1 / -1 !important;
+  }
+  .booking-shell .field input,
+  .booking-shell .field select,
+  .booking-shell .field textarea {
+    min-height: 48px;
+    padding-inline: 11px !important;
+    font-size: 16px !important;
+  }
+  .booking-shell .field input[type="date"],
+  .booking-shell .field input[type="time"] {
+    padding-inline: 9px !important;
+  }
+  .booking-shell .field small {
+    font-size: 11px !important;
+  }
+}
+
+@media (min-width: 391px) and (max-width: 700px) {
+  .booking-shell .form-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    column-gap: 12px !important;
+    row-gap: 14px !important;
+  }
+  .booking-shell .field input,
+  .booking-shell .field select,
+  .booking-shell .field textarea {
+    min-height: 48px;
+    padding-inline: 8px !important;
+    font-size: 15px !important;
+  }
+  .booking-shell .field input[type="date"],
+  .booking-shell .field input[type="time"] {
+    padding-inline: 6px !important;
+    font-size: 14px !important;
+  }
+}
+
 </style>
 </head>
 <body>
