@@ -429,6 +429,11 @@ img{display:block;max-width:100%}a{color:inherit;text-decoration:none}button,inp
   }
 }
 
+
+/* In event mode the meeting-reason field is hidden to avoid duplicate selectors. */
+#visitReasonWrap[hidden] {
+  display: none !important;
+}
 </style>
 </head>
 <body>
@@ -473,7 +478,7 @@ img{display:block;max-width:100%}a{color:inherit;text-decoration:none}button,inp
             <div class="field"><label for="bookingDate">Дата визита *</label><input id="bookingDate" name="date" type="date" required></div>
             <div class="field"><label for="bookingTime">Время *</label><select id="bookingTime" name="time" required></select><small>Каждые 30 минут · ежедневно 12:00–23:00</small></div>
             <div class="field"><label for="guestCount">Количество гостей *</label><input id="guestCount" name="guests" type="number" min="1" max="140" step="1" value="2" inputmode="numeric" required><small class="capacity-note" id="capacityNote">В ресторане предусмотрено 140 посадочных мест. Для больших компаний детали согласуются с администратором.</small></div>
-            <div class="field"><label for="visitReason">Повод встречи</label><select id="visitReason" name="reason"><option value="Обычный визит">Обычный визит</option><option value="День рождения">День рождения</option><option value="Встреча с друзьями">Встреча с друзьями</option><option value="Деловая встреча">Деловая встреча</option><option value="Семейное торжество">Семейное торжество</option><option value="Другое">Другое</option></select></div>
+            <div class="field" id="visitReasonWrap"><label for="visitReason">Повод встречи</label><select id="visitReason" name="reason"><option value="Обычный визит">Обычный визит</option><option value="День рождения">День рождения</option><option value="Встреча с друзьями">Встреча с друзьями</option><option value="Деловая встреча">Деловая встреча</option><option value="Семейное торжество">Семейное торжество</option><option value="Другое">Другое</option></select></div>
             <div class="field full event-only" id="eventTypeWrap"><label for="eventType">Какое мероприятие планируете? *</label><select id="eventType" name="eventType"><option value="">Выберите формат</option><option>День рождения</option><option>Корпоратив</option><option>Юбилей</option><option>Семейное торжество</option><option>Встреча большой компанией</option><option>Другое</option></select></div>
             <div class="field full event-only" id="eventExtras">
               <div class="group-title">Что хотите обсудить дополнительно?</div>
@@ -521,6 +526,8 @@ img{display:block;max-width:100%}a{color:inherit;text-decoration:none}button,inp
  const eventTypeWrap=document.getElementById('eventTypeWrap');
  const eventType=document.getElementById('eventType');
  const eventExtras=document.getElementById('eventExtras');
+ const visitReasonWrap=document.getElementById('visitReasonWrap');
+ const visitReason=document.getElementById('visitReason');
  const result=document.getElementById('formResult');
  const resultSummary=document.getElementById('resultSummary');
  const today=new Date();
@@ -544,7 +551,9 @@ img{display:block;max-width:100%}a{color:inherit;text-decoration:none}button,inp
    mode=next;const event=mode==='event';
    tableMode.setAttribute('aria-pressed',String(!event));eventMode.setAttribute('aria-pressed',String(event));
    eventTypeWrap.classList.toggle('show',event);eventExtras.classList.toggle('show',event);eventType.required=event;
-   document.getElementById('visitReason').value=event?'Семейное торжество':'Обычный визит';
+   // In event mode, show only the event-type selector; hide the duplicate meeting-reason field.
+   visitReasonWrap.hidden=event;visitReason.disabled=event;
+   if(!event)visitReason.value='Обычный визит';
  }
  tableMode.addEventListener('click',()=>setMode('table'));
  eventMode.addEventListener('click',()=>setMode('event'));
@@ -559,7 +568,8 @@ img{display:block;max-width:100%}a{color:inherit;text-decoration:none}button,inp
    const date=new Date(dateInput.value+'T12:00:00');
    const dateText=new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'long',year:'numeric'}).format(date);
    const extras=[...form.querySelectorAll('input[name="extras"]:checked')].map(x=>x.value);
-   const lines=[`${form.elements.name.value} · ${phone.value}`,`${dateText} · ${timeSelect.value}`,`${guests} гостей`,mode==='event'?`Мероприятие: ${eventType.value}`:`Формат: бронирование столика`,`Повод: ${form.elements.reason.value}`];
+   const lines=[`${form.elements.name.value} · ${phone.value}`,`${dateText} · ${timeSelect.value}`,`${guests} гостей`,mode==='event'?`Мероприятие: ${eventType.value}`:`Формат: бронирование столика`];
+   if(mode==='table')lines.push(`Повод: ${visitReason.value}`);
    if(extras.length)lines.push('Дополнительно: '+extras.join(', '));
    if(form.elements.comment.value.trim())lines.push('Пожелания: '+form.elements.comment.value.trim());
    resultSummary.textContent=lines.join('\n');
